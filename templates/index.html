@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nusantara Hotel Indonesia — Sistem Informasi Reservasi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #FBF7F0; color: #2C1E16; }
+        .espresso-bg { background-color: #2C1E16; }
+        .cream-bg { background-color: #FBF7F0; }
+        .cream-card { background-color: #F4EDE2; }
+        .gold-btn { background-color: #B8862D; color: #FFFFFF; }
+        .gold-btn:hover { background-color: #9A6F22; }
+        .soft-shadow { box-shadow: 0 10px 28px -6px rgba(44, 30, 22, 0.12); }
+        
+        /* Gradient & Ilustrasi Latar Hero persis Mockup */
+.hero-illustration {
+        background-image: linear-gradient(90deg, rgba(44, 30, 22, 0.78) 0%, rgba(44, 30, 22, 0.45) 55%, rgba(44, 30, 22, 0.20) 100%), url("{{ url_for('static', filename='hero-bg.jpg') }}");
+        background-size: cover;
+        background-position: center 62%;
+        background-repeat: no-repeat;
+        position: relative;
+    }
+        @media print {
+            body * { visibility: hidden; }
+            #area-kwitansi, #area-kwitansi * { visibility: visible; }
+            #area-kwitansi { position: fixed; left: 0; top: 0; width: 100%; border: none; box-shadow: none; }
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased">
+
+    <!-- ===================================================================== -->
+    <!-- 1. PORTAL TAMU (LANDING PAGE)                                         -->
+    <!-- ===================================================================== -->
+    <div id="view-guest">
+        <!-- Navbar Espresso -->
+        <nav class="espresso-bg text-white sticky top-0 z-40 px-6 md:px-12 py-4">
+            <div class="max-w-7xl mx-auto flex justify-between items-center">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-[#B8862D] flex items-center justify-center font-extrabold text-white text-lg">N</div>
+                    <div class="leading-none">
+                        <span class="font-extrabold text-xl tracking-tight text-white block">Nusantara</span>
+                        <span class="text-[#E5B95C] font-bold text-[11px] tracking-widest lowercase">hotel</span>
+                    </div>
+                </div>
+
+                <div class="hidden md:flex items-center gap-8 text-sm font-semibold text-stone-300">
+                    <a href="#beranda" class="text-[#E5B95C] border-b-2 border-[#E5B95C] pb-1">Beranda</a>
+                    <a href="#kamar-section" class="hover:text-white transition">Tipe Kamar</a>
+                    <a href="#cek-pesanan-section" class="hover:text-white transition">Cek Pesanan</a>
+                </div>
+
+                <button onclick="switchView('login')" class="bg-white text-[#2C1E16] hover:bg-[#E5B95C] font-bold text-sm px-6 py-2.5 rounded-full transition shadow">
+                    Login Petugas
+                </button>
+            </div>
+        </nav>
+
+        <!-- Hero Section dengan Gradient + Ilustrasi Gedung Hotel + Maskot Nusa -->
+        <header id="beranda" class="hero-illustration text-white overflow-hidden pt-12 pb-20 px-6 md:px-12">
+            <!-- Ilustrasi Siluet Awan & Gedung Hotel Nusantara di Sisi Kanan -->`
+                <!-- Awan -->
+                <path d="M290 85C290 74 299 65 310 65C318 65 325 70 328 77C331 75 335 74 339 74C350 74 359 83 359 94H290V85Z" fill="#FBF7F0"/>
+                <path d="M620 70C620 56 631 45 645 45C656 45 665 52 669 61C673 59 678 57 683 57C697 57 708 68 708 82H620V70Z" fill="#FBF7F0"/>
+                <!-- Gedung Hotel Nusantara -->
+                <rect x="330" y="160" width="140" height="260" rx="6" fill="#A68259" stroke="#6E5233" stroke-width="2"/>
+                <rect x="355" y="190" width="32" height="45" rx="4" fill="#C9A87E" stroke="#6E5233" stroke-width="2"/>
+                <rect x="412" y="190" width="32" height="45" rx="4" fill="#C9A87E" stroke="#6E5233" stroke-width="2"/>
+                <rect x="355" y="255" width="32" height="45" rx="4" fill="#C9A87E" stroke="#6E5233" stroke-width="2"/>
+                <rect x="412" y="255" width="32" height="45" rx="4" fill="#C9A87E" stroke="#6E5233" stroke-width="2"/>
+                <!-- Sayap Kanan Hotel -->
+                <rect x="470" y="210" width="210" height="210" rx="6" fill="#B59168" stroke="#6E5233" stroke-width="2"/>
+                <path d="M535 280L575 255L615 280V420H535V280Z" fill="#9A7751" stroke="#6E5233" stroke-width="2"/>
+                <rect x="558" y="325" width="34" height="95" fill="#7D5E3C" stroke="#6E5233" stroke-width="2"/>
+                <!-- Pepohonan -->
+                <rect x="275" y="260" width="42" height="160" rx="21" fill="#8D7A56" stroke="#5C4D33" stroke-width="2"/>
+                <rect x="705" y="250" width="46" height="170" rx="23" fill="#8D7A56" stroke="#5C4D33" stroke-width="2"/>
+            </svg>
+
+            <div class="max-w-7xl mx-auto grid md:grid-cols-12 gap-8 items-center relative z-10">
+                <div class="md:col-span-7 space-y-5">
+                    <h1 class="text-4xl md:text-5xl font-extrabold leading-tight drop-shadow-sm">
+                        Selamat Datang di <br>Nusantara Indah!
+                    </h1>
+                    <p class="text-amber-50/95 text-base md:text-lg max-w-lg leading-relaxed">
+                        Rasakan kenyamanan menginap yang hangat dengan pelayanan terbaik khas Nusantara.
+                    </p>
+
+                    <!-- Pill Search Bar Putih -->
+                    <div class="bg-white text-[#2C1E16] p-2.5 rounded-3xl md:rounded-full soft-shadow grid grid-cols-1 md:grid-cols-4 gap-2 items-center max-w-2xl mt-4">
+                        <div class="px-4 py-1.5 border-b md:border-b-0 md:border-r border-stone-200">
+                            <label class="block text-[11px] font-bold text-stone-400">📅 Check-In</label>
+                            <input type="date" id="guest-checkin" class="w-full text-xs font-extrabold text-[#2C1E16] focus:outline-none">
+                        </div>
+                        <div class="px-4 py-1.5 border-b md:border-b-0 md:border-r border-stone-200">
+                            <label class="block text-[11px] font-bold text-stone-400">📅 Check-Out</label>
+                            <input type="date" id="guest-checkout" class="w-full text-xs font-extrabold text-[#2C1E16] focus:outline-none">
+                        </div>
+                        <div class="px-4 py-1.5">
+                            <label class="block text-[11px] font-bold text-stone-400">👥 Tamu</label>
+                            <select id="guest-count" class="w-full text-xs font-extrabold text-[#2C1E16] focus:outline-none bg-transparent">
+                                <option value="2">2 Dewasa</option>
+                                <option value="4">4 Tamu</option>
+                            </select>
+                        </div>
+                        <button onclick="cariKamarTamu()" class="gold-btn font-bold py-3.5 px-5 rounded-2xl md:rounded-full transition shadow text-xs">
+                            Cek Ketersediaan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Karakter Maskot Nusa -->
+             <div class="md:col-span-5 flex justify-center items-end">
+                 <img src="{{ url_for('static', filename='nusa.png') }}" onerror="this.src='https://cdn-icons-png.flaticon.com/512/4140/4140048.png'" alt="Maskot Nusa" class="w-100 h-100 md:w-[430px] md:h-[430px] object-contain drop-shadow-2xl">
+             </div>
+            </div>
+        </header>
+
+        <!-- Tipe Kamar Favorit dengan Foto Kamar -->
+        <main id="kamar-section" class="max-w-7xl mx-auto px-6 md:px-12 py-12">
+            <div class="flex flex-wrap justify-between items-center mb-6">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-[#2C1E16]">Tipe Kamar Favorit ✨</h2>
+                    <p id="filter-info" class="text-xs text-stone-500 mt-0.5">Data kamar real-time dari database MySQL</p>
+                </div>
+                <span id="badge-jumlah-kamar" class="bg-[#F4EDE2] text-[#2C1E16] font-extrabold text-xs px-4 py-2 rounded-full border border-stone-200">
+                    Memuat...
+                </span>
+            </div>
+
+            <div id="grid-kamar-tamu" class="grid md:grid-cols-3 gap-6">
+                <!-- Kartu kamar dengan foto dirender lewat JS -->
+            </div>
+
+            <!-- Cek Pesanan Tamu -->
+            <section id="cek-pesanan-section" class="mt-14 bg-white rounded-3xl p-7 soft-shadow border border-stone-200/70">
+                <h3 class="text-lg font-extrabold text-[#2C1E16]">🔍 Cek Status Pesanan Anda</h3>
+                <p class="text-xs text-stone-500 mb-4">Masukkan ID Reservasi (contoh: <span class="font-mono font-bold text-[#B8862D]">RSV2026001</span>) untuk melihat detail menginap.</p>
+                <div class="flex flex-col sm:flex-row gap-3 max-w-lg">
+                    <input type="text" id="input-cek-rsv" placeholder="Masukkan ID Reservasi..." class="flex-1 bg-[#FBF7F0] border border-stone-300 rounded-2xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-[#B8862D]">
+                    <button onclick="cekStatusPesanan()" class="espresso-bg text-white font-bold px-6 py-3 rounded-2xl hover:opacity-90 transition text-sm">Cek Pesanan</button>
+                </div>
+                <div id="hasil-cek-rsv" class="mt-4 hidden"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL FORM BOOKING TAMU -->
+    <div id="modal-booking" class="fixed inset-0 bg-stone-900/60 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-7 shadow-2xl relative">
+            <button onclick="tutupModalBooking()" class="absolute top-5 right-5 w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 font-bold text-stone-600">✕</button>
+            <span class="bg-amber-100 text-[#9A6F22] font-bold text-xs px-3 py-1 rounded-full">Form Input Reservasi</span>
+            <h3 id="modal-judul-kamar" class="text-2xl font-extrabold text-[#2C1E16] mt-2">Kamar 202 - Deluxe Room</h3>
+            <p id="modal-harga-kamar" class="text-sm font-bold text-[#B8862D] mb-5">IDR 750.000 / malam</p>
+
+            <form onsubmit="submitBookingTamu(event)" class="space-y-3.5">
+                <input type="hidden" id="book-no-kamar">
+                <input type="hidden" id="book-harga-malam">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-stone-600 mb-1">Tanggal Check-In</label>
+                        <input type="date" id="book-checkin" required onchange="hitungTotalBooking()" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-stone-600 mb-1">Tanggal Check-Out</label>
+                        <input type="date" id="book-checkout" required onchange="hitungTotalBooking()" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm font-semibold">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-stone-600 mb-1">Nama Lengkap Tamu</label>
+                    <input type="text" id="book-nama" required placeholder="Nama sesuai KTP / Paspor" class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-stone-600 mb-1">NIK / Paspor</label>
+                        <input type="text" id="book-nik" required placeholder="3201xxxxxxxxxxxx" class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-stone-600 mb-1">No. Telepon</label>
+                        <input type="text" id="book-telp" required placeholder="0812xxxxxxxx" class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-stone-600 mb-1">Alamat</label>
+                    <input type="text" id="book-alamat" placeholder="Kota domisili" class="w-full border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm">
+                </div>
+
+                <div class="bg-[#FBF7F0] border border-amber-200 rounded-2xl p-4 flex justify-between items-center">
+                    <div>
+                        <span class="text-xs text-stone-500 block">Total Estimasi</span>
+                        <span id="book-durasi-teks" class="text-xs font-bold text-[#2C1E16]">1 Malam</span>
+                    </div>
+                    <span id="book-total-teks" class="text-xl font-extrabold text-[#2C1E16]">IDR 750.000</span>
+                </div>
+
+                <button type="submit" class="w-full gold-btn font-extrabold py-3.5 rounded-2xl shadow-md transition">
+                    Simpan Reservasi
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 2. GERBANG LOGIN PETUGAS                                              -->
+    <!-- ===================================================================== -->
+    <div id="view-login" class="hidden min-h-screen grid md:grid-cols-2">
+        <div class="espresso-bg text-white p-10 md:p-14 flex flex-col justify-between relative overflow-hidden">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-[#B8862D] text-white font-extrabold flex items-center justify-center text-xl">N</div>
+                <div class="leading-none">
+                    <span class="font-extrabold text-2xl block">Nusantara</span>
+                    <span class="text-[#E5B95C] text-xs font-bold tracking-widest">hotel</span>
+                    <span class="text-[9px] text-stone-400 block tracking-[0.2em] mt-0.5">INDONESIA</span>
+                </div>
+            </div>
+
+            <div class="my-8 text-center">
+                <h2 class="text-3xl md:text-4xl font-extrabold leading-tight">
+                    Portal Operasional <br>Resepsionis & Admin
+                </h2>
+                <p class="text-stone-300 text-sm mt-3 mb-8">Sistem Manajemen & Reservasi Terintegrasi</p>
+                <img src="{{ url_for('static', filename='nusa.png') }}" onerror="this.src='https://cdn-icons-png.flaticon.com/512/4140/4140048.png'" alt="Nusa" class="w-60 h-60 mx-auto object-contain drop-shadow-2xl">
+            </div>
+
+            <p class="text-xs text-stone-400 text-center">Database Terhubung: db_reservasi_hotel (MySQL)</p>
+        </div>
+
+        <div class="cream-bg p-8 md:p-14 flex flex-col justify-center relative">
+            <button onclick="switchView('guest')" class="absolute top-8 right-8 text-xs font-bold text-stone-600 hover:text-[#2C1E16] flex items-center gap-1.5">
+                ← Kembali ke Halaman Tamu
+            </button>
+
+            <div class="bg-white rounded-3xl p-8 md:p-10 soft-shadow max-w-md w-full mx-auto border border-stone-200/60">
+                <h3 class="text-3xl font-extrabold text-[#2C1E16]">Login Petugas</h3>
+                <p class="text-xs text-stone-500 mt-1.5 mb-6">Masuk untuk mengelola reservasi dan operasional hotel.</p>
+
+                <form onsubmit="prosesLoginPetugas(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-[#2C1E16] mb-1.5">Username / ID Petugas</label>
+                        <input type="text" id="login-username" required value="PTG01" placeholder="contoh: PTG01 atau siti_admin" class="w-full bg-[#FBF7F0] border border-stone-300 rounded-2xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-[#B8862D]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#2C1E16] mb-1.5">Password</label>
+                        <input type="password" id="login-password" required value="123456" class="w-full bg-[#FBF7F0] border border-stone-300 rounded-2xl px-4 py-3 text-sm font-semibold focus:outline-none focus:border-[#B8862D]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#2C1E16] mb-2">Pilih Role / Hak Akses:</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button type="button" id="role-btn-resepsionis" onclick="pilihRoleLogin('Resepsionis')" class="gold-btn text-xs font-bold py-2.5 px-4 rounded-full flex items-center justify-center gap-2 shadow-sm">
+                                🖥️ Resepsionis
+                            </button>
+                            <button type="button" id="role-btn-admin" onclick="pilihRoleLogin('Admin')" class="bg-white border border-stone-300 text-stone-600 text-xs font-bold py-2.5 px-4 rounded-full flex items-center justify-center gap-2">
+                                🔑 Admin
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full gold-btn font-extrabold py-3.5 rounded-full shadow-md transition mt-2">
+                        Masuk ke Sistem
+                    </button>
+                </form>
+                <p class="text-[11px] text-stone-400 text-center mt-5">Butuh bantuan akses? Hubungi Admin IT</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 3. WORKSPACE RESEPSIONIS & ADMIN                                      -->
+    <!-- ===================================================================== -->
+    <div id="view-admin" class="hidden min-h-screen flex flex-col md:flex-row">
+        <aside class="w-full md:w-64 espresso-bg text-white p-6 flex flex-col justify-between shrink-0">
+            <div>
+                <div class="text-center pb-5 border-b border-white/10">
+                    <span class="font-extrabold text-2xl tracking-tight text-white block leading-none">Nusantara</span>
+                    <span class="text-[#E5B95C] font-bold text-sm block">hotel</span>
+                    <span class="text-[9px] text-stone-400 tracking-[0.25em] uppercase">INDONESIA</span>
+                </div>
+
+                <div class="my-5 flex items-center gap-3 px-1">
+                    <div class="w-10 h-10 rounded-full bg-[#D7BC9A] text-[#2C1E16] font-extrabold flex items-center justify-center text-sm">SA</div>
+                    <div>
+                        <p id="admin-nama-petugas" class="text-sm font-bold leading-tight">Siti Aminah</p>
+                        <span id="admin-jabatan-petugas" class="text-xs text-stone-400">Resepsionis</span>
+                    </div>
+                </div>
+
+                <nav class="space-y-2 text-sm font-semibold">
+                    <button onclick="switchAdminTab('dashboard')" id="tab-btn-dashboard" class="w-full text-left px-4 py-3 rounded-xl bg-[#B8862D] text-white font-bold transition flex items-center gap-3">
+                        <span>⊞</span> Dashboard Kamar
+                    </button>
+                    <button onclick="switchAdminTab('reservasi')" id="tab-btn-reservasi" class="w-full text-left px-4 py-3 rounded-xl text-stone-300 hover:bg-white/10 transition flex items-center gap-3">
+                        <span>📋</span> Input Reservasi
+                    </button>
+                    <button onclick="switchAdminTab('pembayaran')" id="tab-btn-pembayaran" class="w-full text-left px-4 py-3 rounded-xl text-stone-300 hover:bg-white/10 transition flex items-center gap-3">
+                        <span>💳</span> Pembayaran & Kwitansi
+                    </button>
+                </nav>
+            </div>
+
+            <div class="pt-6 mt-6 space-y-4">
+                <div class="bg-white/5 rounded-2xl p-4 text-center">
+                    <img src="{{ url_for('static', filename='nusa.png') }}" onerror="this.src='https://cdn-icons-png.flaticon.com/512/4140/4140048.png'" alt="Nusa Bellboy" class="w-24 h-24 mx-auto object-contain mb-2">
+                    <span class="text-xs font-bold text-amber-100 block">NUSA (Bellboy)</span>
+                </div>
+                <button onclick="logoutPetugas()" class="w-full bg-[#C84B31] hover:bg-red-700 text-white font-bold py-3 rounded-xl text-sm transition flex items-center justify-center gap-2 shadow">
+                    Logout 🚪
+                </button>
+            </div>
+        </aside>
+
+        <main class="flex-1 cream-bg p-6 md:p-8 overflow-y-auto">
+            <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+                <div class="relative w-full sm:w-80">
+                    <span class="absolute left-4 top-3 text-stone-400 text-sm">🔍</span>
+                    <input type="text" placeholder="Pencari kamar / nama tamu..." class="w-full bg-white border border-stone-200 rounded-2xl pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:border-[#B8862D]">
+                </div>
+                <div class="flex items-center gap-4">
+                    <span class="text-sm font-bold text-[#2C1E16]">01 Des 2026</span>
+                    <button onclick="loadAllData()" title="Refresh Data MySQL" class="w-10 h-10 rounded-full bg-white border border-stone-200 flex items-center justify-center hover:bg-stone-50 shadow-sm">🔄</button>
+                </div>
+            </div>
+
+            <h2 id="admin-greeting" class="text-2xl md:text-3xl font-extrabold text-[#2C1E16] mb-6">Selamat Datang, Siti Aminah! 👋</h2>
+
+            <!-- TAB 1: DASHBOARD KAMAR -->
+            <div id="admin-tab-dashboard" class="grid lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-8 space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-[#1B5E3A] text-white p-5 rounded-2xl soft-shadow">
+                            <span class="text-sm font-semibold text-emerald-100 block">Kamar Tersedia</span>
+                            <div class="mt-3 inline-flex items-center justify-center w-10 h-10 rounded-xl bg-emerald-500/40 font-extrabold text-xl" id="stat-tersedia">0</div>
+                        </div>
+                        <div class="bg-[#C07A28] text-white p-5 rounded-2xl soft-shadow">
+                            <span class="text-sm font-semibold text-amber-100 block">Kamar Dipesan</span>
+                            <div class="mt-3 inline-flex items-center justify-center w-10 h-10 rounded-xl bg-amber-950/30 font-extrabold text-xl" id="stat-dipesan">0</div>
+                        </div>
+                        <div class="bg-[#4A321F] text-white p-5 rounded-2xl soft-shadow">
+                            <span class="text-sm font-semibold text-stone-200 block">Kamar Terisi</span>
+                            <div class="mt-3 inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white/15 font-extrabold text-xl" id="stat-terisi">0</div>
+                        </div>
+                    </div>
+
+                    <div class="cream-card p-6 rounded-3xl border border-stone-200/80 soft-shadow">
+                        <h3 class="font-extrabold text-[#2C1E16] text-lg mb-5">Status Kamar Real-Time</h3>
+                        <div id="admin-grid-lantai" class="space-y-5"></div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-4 bg-white p-6 rounded-3xl soft-shadow border border-stone-200/70 h-fit">
+                    <h3 class="font-extrabold text-[#2C1E16] text-lg mb-5">Form Reservasi Baru</h3>
+                    <form onsubmit="submitQuickReservasiAdmin(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-[#2C1E16] mb-1">NIK/Paspor</label>
+                            <input type="text" id="adm-nik" required placeholder="NIK/Paspor" class="w-full bg-[#FBF7F0] border border-stone-200 rounded-xl px-3.5 py-2.5 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-[#2C1E16] mb-1">Nama Tamu</label>
+                            <input type="text" id="adm-nama" required placeholder="Nama Tamu" class="w-full bg-[#FBF7F0] border border-stone-200 rounded-xl px-3.5 py-2.5 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-[#2C1E16] mb-1">No. Telepon</label>
+                            <input type="text" id="adm-telp" required placeholder="0812xxxxxxxx" class="w-full bg-[#FBF7F0] border border-stone-200 rounded-xl px-3.5 py-2.5 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-[#2C1E16] mb-1">Pilih Kamar</label>
+                            <select id="adm-select-kamar" class="w-full bg-[#FBF7F0] border border-stone-200 rounded-xl px-3.5 py-2.5 text-sm font-bold text-[#2C1E16]"></select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-[#2C1E16] mb-1">Check-In</label>
+                                <input type="date" id="adm-checkin" required class="w-full bg-[#FBF7F0] border border-stone-200 rounded-xl px-2.5 py-2 text-xs font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-[#2C1E16] mb-1">Check-Out</label>
+                                <input type="date" id="adm-checkout" required class="w-full bg-[#FBF7F0] border border-stone-200 rounded-xl px-2.5 py-2 text-xs font-bold">
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full gold-btn font-extrabold py-3.5 rounded-xl shadow transition flex items-center justify-center gap-2 mt-2">
+                            Simpan Reservasi 💾
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- TAB 2: DAFTAR RESERVASI -->
+            <div id="admin-tab-reservasi" class="hidden space-y-4">
+                <div class="bg-white rounded-3xl soft-shadow overflow-x-auto border border-stone-200/70">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="cream-card text-[#2C1E16] text-xs uppercase border-b border-stone-200">
+                                <th class="p-4">ID Reservasi</th>
+                                <th class="p-4">Nama Tamu</th>
+                                <th class="p-4">Kamar</th>
+                                <th class="p-4">Check-In / Out</th>
+                                <th class="p-4">Total Biaya</th>
+                                <th class="p-4">Status</th>
+                                <th class="p-4">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabel-reservasi-admin" class="text-sm divide-y divide-stone-100"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 3: PEMBAYARAN & KWITANSI -->
+            <div id="admin-tab-pembayaran" class="hidden grid lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7 bg-white p-7 rounded-3xl soft-shadow border border-stone-200/70 space-y-5">
+                    <h3 class="font-extrabold text-[#2C1E16] text-xl">Proses Pembayaran</h3>
+                    <div class="grid md:grid-cols-2 gap-4 items-start">
+                        <div>
+                            <label class="block text-xs font-bold text-[#2C1E16] mb-1.5">Reservasi</label>
+                            <select id="pay-select-rsv" onchange="pilihReservasiBayar()" class="w-full bg-[#FBF7F0] border border-stone-300 rounded-xl px-3.5 py-2.5 text-sm font-bold text-[#2C1E16]"></select>
+                            <div class="mt-3">
+                                <span class="text-xs font-bold text-[#2C1E16] block">Detail Reservasi Ringkas</span>
+                                <span id="pay-detail-kamar" class="text-xs text-stone-600">Kamar 201 (Deluxe Room)</span>
+                            </div>
+                        </div>
+                        <div class="cream-card p-4 rounded-2xl border border-stone-200/80">
+                            <span class="text-xs font-bold text-[#2C1E16] block mb-1">Detail Reservasi Ringkas</span>
+                            <p id="pay-box-kamar" class="text-xs font-semibold text-stone-700">Kamar 201 (Deluxe Room)</p>
+                            <p id="pay-box-durasi" class="text-xs text-stone-600 mt-0.5">Durasi: 2 Malam</p>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-[#2C1E16] mb-2.5">Kartu Pemilih Metode Pembayaran</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <label class="border-2 border-[#B8862D] bg-[#FBF7F0] rounded-2xl p-4 text-center cursor-pointer transition">
+                                <input type="radio" name="metode_bayar" value="QRIS" checked onchange="pilihReservasiBayar()" class="hidden">
+                                <span class="text-2xl block mb-1">📱</span>
+                                <span class="text-xs font-extrabold text-[#2C1E16]">QRIS</span>
+                            </label>
+                            <label class="border border-stone-200 bg-white hover:border-[#B8862D] rounded-2xl p-4 text-center cursor-pointer transition">
+                                <input type="radio" name="metode_bayar" value="Transfer Bank" onchange="pilihReservasiBayar()" class="hidden">
+                                <span class="text-2xl block mb-1">🏛️</span>
+                                <span class="text-xs font-extrabold text-[#2C1E16]">Transfer Bank</span>
+                            </label>
+                            <label class="border border-stone-200 bg-white hover:border-[#B8862D] rounded-2xl p-4 text-center cursor-pointer transition">
+                                <input type="radio" name="metode_bayar" value="Tunai" onchange="pilihReservasiBayar()" class="hidden">
+                                <span class="text-2xl block mb-1">💵</span>
+                                <span class="text-xs font-extrabold text-[#2C1E16]">Tunai</span>
+                            </label>
+                            <label class="border border-stone-200 bg-white hover:border-[#B8862D] rounded-2xl p-4 text-center cursor-pointer transition">
+                                <input type="radio" name="metode_bayar" value="Kartu Kredit" onchange="pilihReservasiBayar()" class="hidden">
+                                <span class="text-2xl block mb-1">💳</span>
+                                <span class="text-xs font-extrabold text-[#2C1E16]">Kartu Kredit</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="pt-2">
+                        <span class="text-xs font-bold text-stone-500 block">Total Pelunasan</span>
+                        <span id="pay-nominal-teks" class="text-3xl font-extrabold text-[#2C1E16]">Rp 1.500.000,00</span>
+                    </div>
+
+                    <button onclick="simpanPembayaran()" class="w-full gold-btn font-extrabold py-3.5 rounded-xl shadow transition">
+                        Konfirmasi Pelunasan
+                    </button>
+                </div>
+
+                <div class="lg:col-span-5 space-y-4">
+                    <h3 class="font-extrabold text-[#2C1E16] text-xl">Kwitansi Digital & Cetak</h3>
+                    <div id="area-kwitansi" class="bg-white p-6 rounded-3xl soft-shadow border border-stone-200">
+                        <div class="text-center border-b border-stone-200 pb-3">
+                            <h4 class="font-extrabold text-[#2C1E16] text-sm">KWITANSI PEMBAYARAN RESMI<br>- HOTEL NUSANTARA INDAH -</h4>
+                            <p id="kw-no-inv" class="text-xs text-stone-500 mt-1">INV/20261201/001</p>
+                        </div>
+
+                        <div class="flex justify-between items-center py-4 border-b border-stone-100">
+                            <div class="flex items-center gap-2">
+                                <div class="w-7 h-7 rounded-lg espresso-bg text-[#E5B95C] font-extrabold flex items-center justify-center text-sm">N</div>
+                                <div class="leading-none">
+                                    <span class="font-extrabold text-sm text-[#2C1E16] block">Nusantara</span>
+                                    <span class="text-[10px] font-bold text-[#B8862D]">hotel</span>
+                                </div>
+                            </div>
+                            <span id="kw-status-badge" class="border-2 border-amber-500 text-amber-600 font-extrabold text-xs px-3 py-1 rounded-md -rotate-6">BELUM LUNAS</span>
+                        </div>
+
+                        <div class="py-4 space-y-2.5 text-xs">
+                            <div class="flex justify-between"><span class="text-stone-500">Nama Tamu</span><span id="kw-nama" class="font-extrabold text-[#2C1E16]">Budi Santoso</span></div>
+                            <div class="flex justify-between"><span class="text-stone-500">No Kamar</span><span id="kw-kamar" class="font-extrabold text-[#2C1E16]">201 (Deluxe Room)</span></div>
+                            <div class="flex justify-between"><span class="text-stone-500">Check-In</span><span id="kw-checkin" class="font-bold text-[#2C1E16]">01 Des 2026</span></div>
+                            <div class="flex justify-between"><span class="text-stone-500">Check-Out</span><span id="kw-checkout" class="font-bold text-[#2C1E16]">03 Des 2026</span></div>
+                            <div class="flex justify-between pt-3 border-t border-stone-100"><span class="text-stone-500">Total Bayar</span><span id="kw-total" class="font-extrabold text-sm text-[#2C1E16]">Rp 1.500.000,00</span></div>
+                            <div class="flex justify-between"><span class="text-stone-500">Metode</span><span id="kw-metode" class="font-bold text-[#2C1E16]">QRIS</span></div>
+                        </div>
+                    </div>
+
+                    <button onclick="window.print()" class="w-full espresso-bg hover:opacity-90 text-white font-bold py-3.5 rounded-xl shadow transition flex items-center justify-center gap-2">
+                        Cetak Kwitansi 🖨️
+                    </button>
+                    <button onclick="alert('📧 Salinan kwitansi digital telah dikirim ke email tamu!')" class="w-full bg-white border border-stone-300 hover:bg-stone-50 text-[#2C1E16] font-bold py-3 rounded-xl transition text-sm">
+                        Kirim via Email
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let appData = { tipe_kamar: [], kamar: [], reservasi: [] };
+        let currentPetugas = null;
+
+        const formatIDR = (num) => 'IDR ' + new Intl.NumberFormat('id-ID').format(num);
+        const formatRp = (num) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(num);
+
+        // Pemetaan Foto Kamar (Lokal static/ + Fallback Foto Hotel Mewah)
+        function getRoomPhoto(namaTipe) {
+            const tipe = namaTipe.toLowerCase();
+            if (tipe.includes('suite')) {
+                return {
+                    local: "{{ url_for('static', filename='suite.jpg') }}",
+                    fallback: "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=80"
+                };
+            }
+            if (tipe.includes('deluxe')) {
+                return {
+                    local: "{{ url_for('static', filename='deluxe.jpg') }}",
+                    fallback: "https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=800&q=80"
+                };
+            }
+            return {
+                local: "{{ url_for('static', filename='standard.jpg') }}",
+                fallback: "https://images.unsplash.com/photo-1611892440504-42a792e24d32?auto=format&fit=crop&w=800&q=80"
+            };
+        }
+
+        window.onload = () => {
+            const today = new Date().toISOString().split('T')[0];
+            const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+            ['guest-checkin', 'adm-checkin'].forEach(id => document.getElementById(id).value = today);
+            ['guest-checkout', 'adm-checkout'].forEach(id => document.getElementById(id).value = tomorrow);
+            loadAllData();
+        };
+
+        async function loadAllData() {
+            const res = await fetch('/api/initial_data');
+            const json = await res.json();
+            if (json.status === 'success') {
+                appData = json;
+                renderKamarTamu(appData.kamar);
+                renderDashboardAdmin();
+            }
+        }
+
+        function switchView(view) {
+            ['guest', 'login', 'admin'].forEach(v => document.getElementById('view-' + v).classList.add('hidden'));
+            if (view === 'admin' && !currentPetugas) {
+                document.getElementById('view-login').classList.remove('hidden');
+                return;
+            }
+            document.getElementById('view-' + view).classList.remove('hidden');
+        }
+
+        function pilihRoleLogin(role) {
+            const btnR = document.getElementById('role-btn-resepsionis');
+            const btnA = document.getElementById('role-btn-admin');
+            if (role === 'Resepsionis') {
+                btnR.className = 'gold-btn text-xs font-bold py-2.5 px-4 rounded-full flex items-center justify-center gap-2 shadow-sm';
+                btnA.className = 'bg-white border border-stone-300 text-stone-600 text-xs font-bold py-2.5 px-4 rounded-full flex items-center justify-center gap-2';
+            } else {
+                btnA.className = 'gold-btn text-xs font-bold py-2.5 px-4 rounded-full flex items-center justify-center gap-2 shadow-sm';
+                btnR.className = 'bg-white border border-stone-300 text-stone-600 text-xs font-bold py-2.5 px-4 rounded-full flex items-center justify-center gap-2';
+            }
+        }
+
+        // Render Kartu Kamar dengan Foto Kamar Sungguhan
+        function renderKamarTamu(listKamar) {
+            const container = document.getElementById('grid-kamar-tamu');
+            document.getElementById('badge-jumlah-kamar').innerText = `${listKamar.length} Kamar Tersedia`;
+            container.innerHTML = listKamar.map((k) => {
+                const isSuite = k.nama_tipe.toLowerCase().includes('suite');
+                const photo = getRoomPhoto(k.nama_tipe);
+                return `
+                <div class="bg-white rounded-3xl p-5 soft-shadow border border-stone-200/70 flex flex-col justify-between hover:-translate-y-1 transition">
+                    <div>
+                        <div class="h-44 rounded-2xl overflow-hidden relative mb-4 bg-stone-200">
+                            <img src="${photo.local}" onerror="this.onerror=null; this.src='${photo.fallback}';" alt="${k.nama_tipe}" class="w-full h-full object-cover">
+                            <div class="absolute top-3 left-3 bg-[#2C1E16]/80 backdrop-blur-sm text-white text-[11px] font-bold px-3 py-1 rounded-full">
+                                Kamar ${k.no_kamar} • Lantai ${k.lantai}
+                            </div>
+                            <div class="absolute bottom-3 right-3 text-[11px] font-extrabold px-3 py-1 rounded-full shadow ${k.status_kamar === 'Tersedia' ? 'bg-emerald-600 text-white' : 'bg-amber-400 text-[#2C1E16]'}">
+                                ${k.status_kamar}
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+                            <h3 class="text-lg font-extrabold text-[#2C1E16]">${k.nama_tipe}</h3>
+                            <div class="flex flex-wrap gap-1">
+                                ${k.fasilitas.split(',').slice(0, 3).map(f => `<span class="bg-[#FBF7F0] border border-stone-200 text-stone-600 text-[10px] font-bold px-2 py-0.5 rounded-full">${f.trim()}</span>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pt-2">
+                        <p class="text-base font-extrabold text-[#2C1E16] mb-3">${formatIDR(k.harga_per_malam)} <span class="text-xs font-normal text-stone-500">/ malam</span></p>
+                        <button onclick="bukaModalBooking('${k.no_kamar}', '${k.nama_tipe}', ${k.harga_per_malam})" class="w-full ${isSuite ? 'gold-btn' : 'espresso-bg text-white hover:opacity-90'} font-bold text-xs py-3 rounded-full transition shadow">
+                            Pesan Kamar
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        async function cariKamarTamu() {
+            const ci = document.getElementById('guest-checkin').value;
+            const co = document.getElementById('guest-checkout').value;
+            if (!ci || !co || co <= ci) {
+                alert('Tanggal Check-Out harus lebih besar dari tanggal Check-In!');
+                return;
+            }
+            const res = await fetch(`/api/cek_kamar?checkin=${ci}&checkout=${co}`);
+            const json = await res.json();
+            document.getElementById('filter-info').innerText = `Hasil ketersediaan untuk ${ci} s.d. ${co}`;
+            renderKamarTamu(json.data);
+            document.getElementById('kamar-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function bukaModalBooking(noKamar, namaTipe, harga) {
+            document.getElementById('book-no-kamar').value = noKamar;
+            document.getElementById('book-harga-malam').value = harga;
+            document.getElementById('modal-judul-kamar').innerText = `Kamar ${noKamar} — ${namaTipe}`;
+            document.getElementById('modal-harga-kamar').innerText = `${formatIDR(harga)} / malam`;
+            document.getElementById('book-checkin').value = document.getElementById('guest-checkin').value;
+            document.getElementById('book-checkout').value = document.getElementById('guest-checkout').value;
+            hitungTotalBooking();
+            document.getElementById('modal-booking').classList.remove('hidden');
+            document.getElementById('modal-booking').classList.add('flex');
+        }
+
+        function tutupModalBooking() {
+            document.getElementById('modal-booking').classList.add('hidden');
+            document.getElementById('modal-booking').classList.remove('flex');
+        }
+
+        function hitungTotalBooking() {
+            const ci = new Date(document.getElementById('book-checkin').value);
+            const co = new Date(document.getElementById('book-checkout').value);
+            const harga = parseFloat(document.getElementById('book-harga-malam').value || 0);
+            const diff = Math.max(1, Math.ceil((co - ci) / 86400000));
+            document.getElementById('book-durasi-teks').innerText = `${diff} Malam`;
+            document.getElementById('book-total-teks').innerText = formatIDR(diff * harga);
+            return diff * harga;
+        }
+
+        async function submitBookingTamu(e) {
+            e.preventDefault();
+            const payload = {
+                no_kamar: document.getElementById('book-no-kamar').value,
+                tgl_checkin: document.getElementById('book-checkin').value,
+                tgl_checkout: document.getElementById('book-checkout').value,
+                nama_lengkap: document.getElementById('book-nama').value,
+                nik_paspor: document.getElementById('book-nik').value,
+                no_telepon: document.getElementById('book-telp').value,
+                alamat: document.getElementById('book-alamat').value,
+                total_biaya: hitungTotalBooking(),
+                id_petugas: currentPetugas ? currentPetugas.id_petugas : 'PTG01'
+            };
+            const res = await fetch('/api/buat_reservasi', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+            });
+            const json = await res.json();
+            if (json.status === 'success') {
+                alert(`🎉 Reservasi Berhasil!\nKode Booking: ${json.id_reservasi}`);
+                tutupModalBooking();
+                loadAllData();
+            } else {
+                alert('❌ ' + json.message);
+            }
+        }
+
+        async function submitQuickReservasiAdmin(e) {
+            e.preventDefault();
+            const noKamar = document.getElementById('adm-select-kamar').value;
+            const k = appData.kamar.find(x => x.no_kamar === noKamar);
+            const ci = document.getElementById('adm-checkin').value;
+            const co = document.getElementById('adm-checkout').value;
+            const diff = Math.max(1, Math.ceil((new Date(co) - new Date(ci)) / 86400000));
+
+            const payload = {
+                no_kamar: noKamar,
+                tgl_checkin: ci,
+                tgl_checkout: co,
+                nama_lengkap: document.getElementById('adm-nama').value,
+                nik_paspor: document.getElementById('adm-nik').value,
+                no_telepon: document.getElementById('adm-telp').value,
+                total_biaya: diff * (k ? k.harga_per_malam : 750000),
+                id_petugas: currentPetugas ? currentPetugas.id_petugas : 'PTG01'
+            };
+            const res = await fetch('/api/buat_reservasi', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+            });
+            const json = await res.json();
+            if (json.status === 'success') {
+                alert(`✅ Reservasi ${json.id_reservasi} berhasil disimpan!`);
+                e.target.reset();
+                loadAllData();
+            } else {
+                alert('❌ ' + json.message);
+            }
+        }
+
+        function cekStatusPesanan() {
+            const kode = document.getElementById('input-cek-rsv').value.trim().toUpperCase();
+            const rsv = appData.reservasi.find(r => r.id_reservasi.toUpperCase() === kode);
+            const box = document.getElementById('hasil-cek-rsv');
+            box.classList.remove('hidden');
+            if (!rsv) {
+                box.innerHTML = `<div class="p-4 rounded-2xl bg-red-50 text-red-700 text-sm font-bold">Kode reservasi tidak ditemukan.</div>`;
+                return;
+            }
+            box.innerHTML = `
+                <div class="p-5 rounded-2xl bg-[#FBF7F0] border border-amber-200 flex flex-wrap justify-between items-center gap-4">
+                    <div>
+                        <span class="text-xs font-bold text-[#B8862D]">${rsv.id_reservasi} • ${rsv.status_reservasi}</span>
+                        <h4 class="font-extrabold text-[#2C1E16]">${rsv.nama_lengkap} — Kamar ${rsv.no_kamar} (${rsv.nama_tipe})</h4>
+                        <p class="text-xs text-stone-600">Check-In: ${rsv.tgl_checkin} | Check-Out: ${rsv.tgl_checkout}</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="block font-extrabold text-[#2C1E16]">${formatIDR(rsv.total_biaya)}</span>
+                        <span class="text-xs font-bold ${rsv.status_bayar === 'Lunas' ? 'text-emerald-700' : 'text-amber-700'}">Status: ${rsv.status_bayar || 'Belum Lunas'}</span>
+                    </div>
+                </div>`;
+        }
+
+        async function prosesLoginPetugas(e) {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value;
+            const res = await fetch('/api/login_petugas', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username })
+            });
+            const json = await res.json();
+            if (json.status === 'success') {
+                currentPetugas = json.petugas;
+                document.getElementById('admin-nama-petugas').innerText = currentPetugas.nama_petugas;
+                document.getElementById('admin-jabatan-petugas').innerText = currentPetugas.jabatan;
+                document.getElementById('admin-greeting').innerText = `Selamat Datang, ${currentPetugas.nama_petugas}! 👋`;
+                switchView('admin');
+                renderDashboardAdmin();
+            } else {
+                alert(json.message);
+            }
+        }
+
+        function logoutPetugas() {
+            currentPetugas = null;
+            switchView('guest');
+        }
+
+        function switchAdminTab(tab) {
+            ['dashboard', 'reservasi', 'pembayaran'].forEach(t => {
+                document.getElementById('admin-tab-' + t).classList.add('hidden');
+                document.getElementById('tab-btn-' + t).className = 'w-full text-left px-4 py-3 rounded-xl text-stone-300 hover:bg-white/10 transition flex items-center gap-3';
+            });
+            document.getElementById('admin-tab-' + tab).classList.remove('hidden');
+            document.getElementById('tab-btn-' + tab).className = 'w-full text-left px-4 py-3 rounded-xl bg-[#B8862D] text-white font-bold transition flex items-center gap-3';
+        }
+
+        function renderDashboardAdmin() {
+            const k = appData.kamar;
+            document.getElementById('stat-tersedia').innerText = k.filter(x => x.status_kamar === 'Tersedia').length;
+            document.getElementById('stat-dipesan').innerText = k.filter(x => x.status_kamar === 'Dipesan').length;
+            document.getElementById('stat-terisi').innerText = k.filter(x => x.status_kamar === 'Terisi').length;
+
+            const floors = [...new Set(k.map(item => item.lantai))].sort();
+            document.getElementById('admin-grid-lantai').innerHTML = floors.map(lantai => {
+                const kamarLantai = k.filter(item => item.lantai === lantai);
+                return `
+                <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                    <span class="text-xs font-bold text-stone-600 w-16 shrink-0">Lantai ${lantai}</span>
+                    <div class="flex flex-wrap gap-3 flex-1">
+                        ${kamarLantai.map(item => {
+                            let bg = 'bg-[#259658] text-white';
+                            let badge = 'bg-emerald-100 text-[#1B5E3A]';
+                            if (item.status_kamar === 'Dipesan') { bg = 'bg-[#F0B429] text-[#2C1E16]'; badge = 'bg-amber-900/15 text-[#2C1E16]'; }
+                            if (item.status_kamar === 'Terisi') { bg = 'bg-[#4A321F] text-white'; badge = 'bg-white/20 text-white'; }
+                            if (item.status_kamar === 'Perbaikan') { bg = 'bg-stone-500 text-white'; badge = 'bg-white/20 text-white'; }
+                            return `
+                            <div class="${bg} px-4 py-3 rounded-2xl min-w-[115px] shadow-sm">
+                                <span class="font-extrabold text-sm block">Kamar ${item.no_kamar}</span>
+                                <span class="inline-block mt-1.5 text-[10px] font-bold px-2 py-0.5 rounded-full ${badge}">${item.status_kamar}</span>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                </div>`;
+            }).join('');
+
+            document.getElementById('adm-select-kamar').innerHTML = k.map(item =>
+                `<option value="${item.no_kamar}">Kamar ${item.no_kamar} (${item.nama_tipe} - ${item.status_kamar})</option>`
+            ).join('');
+
+            document.getElementById('tabel-reservasi-admin').innerHTML = appData.reservasi.map(r => `
+                <tr class="hover:bg-[#FBF7F0]">
+                    <td class="p-4 font-mono font-bold text-[#2C1E16]">${r.id_reservasi}</td>
+                    <td class="p-4"><div class="font-bold">${r.nama_lengkap}</div><div class="text-xs text-stone-400">${r.no_telepon}</div></td>
+                    <td class="p-4 font-bold">Kamar ${r.no_kamar} <span class="text-xs font-normal text-stone-500">(${r.nama_tipe})</span></td>
+                    <td class="p-4 text-xs font-semibold">${r.tgl_checkin} → ${r.tgl_checkout}</td>
+                    <td class="p-4 font-extrabold text-[#2C1E16]">${formatIDR(r.total_biaya)}</td>
+                    <td class="p-4"><span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-[#9A6F22]">${r.status_reservasi}</span></td>
+                    <td class="p-4 space-x-1">
+                        ${r.status_reservasi === 'Booking' ? `<button onclick="ubahStatusRsv('${r.id_reservasi}', '${r.no_kamar}', 'Check-In')" class="bg-[#4A321F] text-white text-xs font-bold px-3 py-1.5 rounded-xl">Check-In</button>` : ''}
+                        ${r.status_reservasi === 'Check-In' ? `<button onclick="ubahStatusRsv('${r.id_reservasi}', '${r.no_kamar}', 'Check-Out')" class="bg-[#1B5E3A] text-white text-xs font-bold px-3 py-1.5 rounded-xl">Check-Out</button>` : ''}
+                    </td>
+                </tr>
+            `).join('');
+
+            const sel = document.getElementById('pay-select-rsv');
+            sel.innerHTML = appData.reservasi.map(r => `<option value="${r.id_reservasi}">${r.id_reservasi} - ${r.nama_lengkap}</option>`).join('');
+            pilihReservasiBayar();
+        }
+
+        async function ubahStatusRsv(idRsv, noKamar, statusBaru) {
+            await fetch('/api/update_status_reservasi', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id_reservasi: idRsv, no_kamar: noKamar, status_reservasi: statusBaru })
+            });
+            loadAllData();
+        }
+
+        function pilihReservasiBayar() {
+            const idRsv = document.getElementById('pay-select-rsv').value;
+            const r = appData.reservasi.find(x => x.id_reservasi === idRsv);
+            if (!r) return;
+            const diff = Math.max(1, Math.ceil((new Date(r.tgl_checkout) - new Date(r.tgl_checkin)) / 86400000));
+            const metodeDipilih = document.querySelector('input[name="metode_bayar"]:checked')?.value || 'QRIS';
+
+            document.getElementById('pay-detail-kamar').innerText = `Kamar ${r.no_kamar} (${r.nama_tipe})`;
+            document.getElementById('pay-box-kamar').innerText = `Kamar ${r.no_kamar} (${r.nama_tipe})`;
+            document.getElementById('pay-box-durasi').innerText = `Durasi: ${diff} Malam`;
+            document.getElementById('pay-nominal-teks').innerText = formatRp(r.total_biaya);
+
+            document.getElementById('kw-no-inv').innerText = r.id_pembayaran || `INV/${r.id_reservasi}`;
+            document.getElementById('kw-nama').innerText = r.nama_lengkap;
+            document.getElementById('kw-kamar').innerText = `${r.no_kamar} (${r.nama_tipe})`;
+            document.getElementById('kw-checkin').innerText = r.tgl_checkin;
+            document.getElementById('kw-checkout').innerText = r.tgl_checkout;
+            document.getElementById('kw-total').innerText = formatRp(r.total_biaya);
+            document.getElementById('kw-metode').innerText = r.metode_bayar || metodeDipilih;
+
+            const badge = document.getElementById('kw-status-badge');
+            if (r.status_bayar === 'Lunas') {
+                badge.innerText = 'LUNAS';
+                badge.className = 'border-2 border-emerald-600 text-emerald-700 font-extrabold text-xs px-3 py-1 rounded-md -rotate-6';
+            } else {
+                badge.innerText = 'BELUM LUNAS';
+                badge.className = 'border-2 border-amber-500 text-amber-600 font-extrabold text-xs px-3 py-1 rounded-md -rotate-6';
+            }
+        }
+
+        async function simpanPembayaran() {
+            const idRsv = document.getElementById('pay-select-rsv').value;
+            const r = appData.reservasi.find(x => x.id_reservasi === idRsv);
+            const metode = document.querySelector('input[name="metode_bayar"]:checked').value;
+            if (!r) return;
+
+            const res = await fetch('/api/proses_pembayaran', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id_reservasi: idRsv, metode_bayar: metode, jumlah_bayar: r.total_biaya })
+            });
+            const json = await res.json();
+            if (json.status === 'success') {
+                alert('✅ Pelunasan tercatat di database & Kwitansi siap dicetak!');
+                await loadAllData();
+                document.getElementById('pay-select-rsv').value = idRsv;
+                pilihReservasiBayar();
+            }
+        }
+    </script>
+</body>
+</html>
